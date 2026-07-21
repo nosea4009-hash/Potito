@@ -193,7 +193,12 @@ function initMainMap() {
     attributionControl: true,
     worldCopyJump: false,
     minZoom: 3,
-    maxZoom: 19
+    maxZoom: 19,
+    // Fuerza el renderer Canvas (en vez de SVG) para todas las capas vectoriales.
+    // html2canvas no captura correctamente el SVG que Leaflet posiciona con
+    // "transform: translate3d(...)"; con Canvas la exportación PNG sí incluye
+    // los polígonos, límites de departamentos/provincias, etc.
+    preferCanvas: true
   });
 
   setBaseLayer("beige");
@@ -316,7 +321,8 @@ function initMiniMap() {
     boxZoom: false,
     keyboard: false,
     touchZoom: false,
-    fadeAnimation: false
+    fadeAnimation: false,
+    preferCanvas: true
   });
   State.miniMap.setView(ARG_CENTER, 3);
 }
@@ -623,3 +629,12 @@ function waitTilesIdle(map) {
     if (pending === 0) { settled = true; clearTimeout(timeout); resolve(); }
   });
 }
+
+/* --------------------------------------------------------------------- */
+/* Exposición para depuración / testing (no afecta la funcionalidad)      */
+/* --------------------------------------------------------------------- */
+window.State = State;
+window.startDrawing = startDrawing;
+window.addVertex = addVertex;
+window.finishDrawing = finishDrawing;
+window.waitTilesIdle = waitTilesIdle;
