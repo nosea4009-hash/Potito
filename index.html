@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WarnGen AR — Generador de Alertas Meteorológicas</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div id="appRoot">
+
+  <!-- ============ TOOLBAR (no se exporta) ============ -->
+  <header id="toolbar">
+    <div class="toolbar-brand">
+      <span class="brand-icon">⛈</span>
+      <span class="brand-title">WarnGen<span class="brand-ar">AR</span></span>
+    </div>
+
+    <div class="toolbar-group">
+      <label>Tipo de alerta</label>
+      <select id="warningType"></select>
+    </div>
+
+    <div class="toolbar-group">
+      <label>Mapa base</label>
+      <select id="baseMapSelect">
+        <option value="beige">Cartopy Beige (rutas y deptos.)</option>
+        <option value="black">Carto Black</option>
+        <option value="white">Carto White</option>
+        <option value="relief">Relieve topográfico</option>
+        <option value="osm">OpenStreetMap</option>
+      </select>
+    </div>
+
+    <div class="toolbar-group toggles">
+      <label class="chk"><input type="checkbox" id="toggleDepartamentos" checked> Departamentos</label>
+      <label class="chk"><input type="checkbox" id="toggleLocalidades" checked> Localidades</label>
+      <label class="chk"><input type="checkbox" id="toggleProvincias" checked> Límites provinciales</label>
+    </div>
+
+    <div class="toolbar-group draw-group">
+      <button id="btnDraw" class="btn btn-primary">✏️ Dibujar polígono</button>
+      <button id="btnFinish" class="btn" disabled>✔️ Finalizar</button>
+      <button id="btnUndo" class="btn" disabled>↩️ Deshacer punto</button>
+      <button id="btnClear" class="btn btn-danger" disabled>🗑️ Borrar</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="btnAddThreat" class="btn">+ Amenaza</button>
+      <button id="btnAddExposure" class="btn">+ Exposición</button>
+    </div>
+
+    <div class="toolbar-group grow"></div>
+
+    <div class="toolbar-group">
+      <button id="btnExport" class="btn btn-export">📷 Exportar PNG</button>
+    </div>
+  </header>
+
+  <!-- ============ PLANTILLA EXPORTABLE ============ -->
+  <div id="exportWrapper">
+    <div id="template">
+
+      <div id="tplHeader">
+        <h1 id="tplTitle" contenteditable="true" spellcheck="false">Advertencia de Tornado</h1>
+      </div>
+
+      <div id="tplBody">
+
+        <aside id="tplSidebar">
+
+          <div class="valid-block">
+            <div class="valid-label">Válido Hasta</div>
+            <div id="validUntilText" class="valid-value" contenteditable="true" spellcheck="false">23:45 Domingo 20 de Julio, 2026</div>
+          </div>
+
+          <hr class="accent-rule">
+
+          <div class="section-title">Información de Amenaza</div>
+          <div id="threatList"><!-- filas dinámicas --></div>
+
+          <hr class="accent-rule">
+
+          <div class="section-title">Exposición Potencial</div>
+          <div id="exposureList"><!-- filas dinámicas --></div>
+
+          <div id="affectedBlock">
+            <div class="section-title small">Departamentos Afectados</div>
+            <div id="affectedText" contenteditable="true" spellcheck="false">— dibuje un polígono —</div>
+          </div>
+
+          <div id="miniMapWrap">
+            <div id="miniMap"></div>
+          </div>
+
+        </aside>
+
+        <main id="tplMapContainer">
+          <div id="map"></div>
+        </main>
+
+      </div>
+
+      <div id="tplFooter">
+        <div id="tplWatermark" contenteditable="true" spellcheck="false">@MiServicioMeteo</div>
+        <div id="tplBadges">
+          <span class="badge badge1" title="Insignia genérica"></span>
+          <span class="badge badge2" title="Insignia genérica"></span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<template id="threatRowTpl">
+  <div class="threat-row" data-icon="tornado">
+    <div class="threat-icon"></div>
+    <div class="threat-text">
+      <div class="threat-title" contenteditable="true" spellcheck="false">TORNADO</div>
+      <div class="threat-subtitle" contenteditable="true" spellcheck="false">Indicado por radar</div>
+    </div>
+    <button class="row-remove" title="Quitar">✕</button>
+  </div>
+</template>
+
+<template id="exposureRowTpl">
+  <div class="exposure-row" data-icon="info">
+    <div class="exposure-icon"></div>
+    <div class="exposure-text">
+      <span class="exposure-label" contenteditable="true" spellcheck="false">Población</span>:
+      <span class="exposure-value" contenteditable="true" spellcheck="false">0</span>
+    </div>
+    <button class="row-remove" title="Quitar">✕</button>
+  </div>
+</template>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/warningTypes.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
